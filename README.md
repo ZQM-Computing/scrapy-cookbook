@@ -47,7 +47,7 @@ python -m unittest discover -s examples/01-first-spider -p 'test_*.py' -v
 
 The spider respects `robots.txt`, identifies itself, uses a one-second per-domain delay, limits per-domain concurrency to one, enables AutoThrottle, and stops after five pages. These are safety bounds, not permission to scrape a target; verify current terms and robots policy before each real use. Tests use synthetic HTML/items and temporary SQLite databases without contacting the target. PostgreSQL export and backup/restore are separate patterns with their own disposable database gates; see [PostgreSQL operations](#postgresql-operations). Do not infer live-target compatibility, long-running crawl reliability, off-host recovery, or production ingestion from the local tests. The enabled pipelines also attach UTC extraction provenance and reject malformed/incomplete records and duplicates within a single run. Persistent SQLite deduplication, JSON crawl summaries, and the SQLite-backed JSONL snapshot exporter are opt-in. The exporter uses a fixed allowlisted schema and preserves the previous snapshot if replacement fails.
 
-## Patterns
+## Examples / Patterns
 
 | # | Example | Status | What it demonstrates |
 |---|---------|--------|----------------------|

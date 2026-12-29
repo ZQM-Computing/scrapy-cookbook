@@ -45,7 +45,7 @@ scrapy runspider examples/01-first-spider/spider.py -O products.json
 python -m unittest discover -s examples/01-first-spider -p 'test_*.py' -v
 ```
 
-The spider respects `robots.txt`, identifies itself, uses a one-second per-domain delay, limits per-domain concurrency to one, enables AutoThrottle, and stops after five pages. These are safety bounds, not permission to scrape a target; verify current terms and robots policy before each real use. Tests use synthetic HTML/items and temporary SQLite databases without contacting the target. PostgreSQL export and backup/restore are separate patterns with their own disposable database gates; see [PostgreSQL operations](#postgresql-operations). Do not infer live-target compatibility, long-running crawl reliability, off-host recovery, or production ingestion from the local tests.
+The spider respects `robots.txt`, identifies itself, uses a one-second per-domain delay, limits per-domain concurrency to one, enables AutoThrottle, and stops after five pages. These are safety bounds, not permission to scrape a target; verify current terms and robots policy before each real use. Tests use synthetic HTML/items and temporary SQLite databases without contacting the target. PostgreSQL export and backup/restore are separate patterns with their own disposable database gates; see [PostgreSQL operations](#postgresql-operations). Do not infer live-target compatibility, long-running crawl reliability, off-host recovery, or production ingestion from the local tests. The enabled pipelines also attach UTC extraction provenance and reject malformed/incomplete records and duplicates within a single run. Persistent SQLite deduplication, JSON crawl summaries, and the SQLite-backed JSONL snapshot exporter are opt-in. The exporter uses a fixed allowlisted schema and preserves the previous snapshot if replacement fails.
 
 ## Patterns
 
@@ -56,20 +56,6 @@ The spider respects `robots.txt`, identifies itself, uses a one-second per-domai
 | 03 | `03-pipelines` | Partially covered by pattern 01 | Required-field/URL validation, in-memory duplicate filtering, and optional SQLite persistence across restarts |
 | 04 | [`04-postgres-export`](examples/04-postgres-export/README.md) | Implemented; fake-connection unit tests and PostgreSQL 15 service-container integration tests | Parameterized inserts, UTC validation, per-item transactions, URL idempotency, migration guidance, connection timeout, and secret handling |
 
-## Quick start
-
-Requires Python 3.11 or newer. Install the pinned Scrapy dependency and run the example from the repository root:
-
-```sh
-python -m pip install -r examples/01-first-spider/requirements.txt
-scrapy runspider examples/01-first-spider/spider.py -O products.json
-```
-
-The spider respects `robots.txt`, identifies itself, uses a one-second per-domain delay, limits per-domain concurrency to one, enables AutoThrottle, and stops after five pages. By default, the enabled pipelines attach UTC extraction provenance and reject malformed/incomplete records and duplicates within a single run. Persistent SQLite deduplication, JSON crawl summaries, and the SQLite-backed JSONL snapshot exporter are opt-in. The exporter uses a fixed allowlisted schema and preserves the previous snapshot if replacement fails. Tests run against synthetic HTML/items and temporary SQLite databases without contacting the target site:
-
-```sh
-python -m unittest discover -s examples/01-first-spider -p 'test_*.py' -v
-```
 
 ## Repository layout
 

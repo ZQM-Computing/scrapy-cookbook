@@ -56,7 +56,6 @@ The spider respects `robots.txt`, identifies itself, uses a one-second per-domai
 | 03 | `03-pipelines` | Partially covered by pattern 01 | Required-field/URL validation, in-memory duplicate filtering, and optional SQLite persistence across restarts |
 | 04 | [`04-postgres-export`](examples/04-postgres-export/README.md) | Implemented; fake-connection unit tests and PostgreSQL 15 service-container integration tests | Parameterized inserts, UTC validation, per-item transactions, URL idempotency, migration guidance, connection timeout, and secret handling |
 
-
 ## Repository layout
 
 ```text
@@ -92,16 +91,6 @@ The optional PostgreSQL pattern includes a [backup and restore runbook](examples
 
 - PostgreSQL service-container coverage includes failed-write rollback recovery and a versioned migration from the documented legacy schema missing `first_seen_utc`. The pipeline now discards its connection after a commit error because the transaction outcome can be uncertain, and does not retry automatically. Automated backup/restore smoke coverage and post-restore least-privilege checks are implemented. Remaining gaps include live network-interruption testing, broader legacy-schema coverage, and deployment-specific recovery evidence for configuration, secrets, and external dependencies.
 
-## Contributing
-
-A contributing guide lands with the first pattern pass. Report security issues to <zqmcomputing@gmail.com> — please do not open a public issue for those.
-
-## More from this series
-
-- [theharvester-cookbook](https://github.com/ZQM-Computing/theharvester-cookbook) — Passive reconnaissance: domains, emails, and hosts from public sources
-- [spiderfoot-cookbook](https://github.com/ZQM-Computing/spiderfoot-cookbook) — Passive OSINT automation as a service
-- [duckdb-spatial-cookbook](https://github.com/ZQM-Computing/duckdb-spatial-cookbook) — Analytical geospatial SQL with DuckDB Spatial
-
 ## Validation
 
 The `examples.yml` workflow runs Python 3.11 tests for the first spider, fake-connection PostgreSQL pipeline contracts, PostgreSQL 15 service-container integration tests, and a disposable-database backup/restore smoke test. Coverage includes provenance enrichment, validation/deduplication, crawl summaries, JSONL export behavior, parameterized PostgreSQL writes, and selected restore/least-privilege checks. It does not validate long-running live crawls, every target site's current policies, off-host backup recovery, production secrets/networking, or downstream production ingestion. See the workflow and pattern-specific test files for exact coverage.
@@ -128,9 +117,19 @@ Scrape only sources you are authorized to access and respect robots.txt, terms, 
 - **Analytical destinations:** [PostGIS cookbook](https://github.com/ZQM-Computing/postgis-cookbook) and [DuckDB Spatial cookbook](https://github.com/ZQM-Computing/duckdb-spatial-cookbook) document database-side spatial analysis; the Scrapy PostgreSQL pattern is not a geospatial integration by itself.
 - **Documentation relationship:** [geospatial-cookbooks](https://github.com/ZQM-Computing/geospatial-cookbooks) indexes the series.
 
+### More from this series
+
+- [theharvester-cookbook](https://github.com/ZQM-Computing/theharvester-cookbook) — Passive reconnaissance: domains, emails, and hosts from public sources
+- [spiderfoot-cookbook](https://github.com/ZQM-Computing/spiderfoot-cookbook) — Passive OSINT automation as a service
+- [duckdb-spatial-cookbook](https://github.com/ZQM-Computing/duckdb-spatial-cookbook) — Analytical geospatial SQL with DuckDB Spatial
+
 ## Maintenance
 
 Maintained independently by ZQM Computing. The first spider pins Scrapy 2.19.0 and requires Python 3.11+. The PostgreSQL integration workflow uses PostgreSQL 15 and Python 3.11. Recheck source-site terms and robots policy before each live crawl, and rerun the relevant unit, integration, and restore tests after dependency/schema changes.
+
+## Contributing
+
+A contributing guide lands with the first pattern pass. Report security issues to <zqmcomputing@gmail.com> — please do not open a public issue for those.
 
 ## License
 

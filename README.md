@@ -15,7 +15,7 @@ A **Scrapy cookbook** for polite web scraping spiders, validation pipelines, and
 
 ## Repository role and status
 
-**Status:** Active, public — bounded spider, provenance enrichment, validation/deduplication pipelines, optional SQLite persistence, optional JSON crawl summary, optional idempotent SQLite-backed JSONL export, and offline unit tests implemented. CI covers the configured offline tests; live target compatibility, long-running crawl behavior, and downstream production ingestion remain unverified.
+**Status:** Active, public — bounded spider, provenance enrichment, validation/deduplication pipelines, optional SQLite persistence, optional JSON crawl summary, optional idempotent SQLite-backed JSONL export, and PostgreSQL export patterns implemented. CI runs offline unit tests, fake-connection PostgreSQL pipeline tests, PostgreSQL 15 service-container integration tests, and a disposable-database backup/restore smoke test. Live target compatibility, long-running crawl behavior, off-host backup recovery, and downstream production ingestion remain unverified.
 
 **What this repository is:** Scrapy patterns — see the table below.
 

@@ -29,6 +29,10 @@ A **Scrapy cookbook** for polite web scraping spiders, validation pipelines, and
 
 Data engineers who collect public web data into structured datasets.
 
+## Installation
+
+See [docs/installation.md](docs/installation.md) for software setup, platform prerequisites, and verification boundaries.
+
 ## Prerequisites
 
 - Python 3.11+

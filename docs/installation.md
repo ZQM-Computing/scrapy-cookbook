@@ -33,3 +33,8 @@ The educational spider is bounded to five pages, uses a one-second per-domain de
 PostgreSQL export/restore is a separate integration and must use a disposable database.
 
 **Status: pinned Scrapy example installation and bounded crawl documented; broader pipeline integrations remain separate validation gates.**
+
+
+## CI runner safety boundary
+
+The current `examples.yml` workflow triggers on `pull_request` and runs all jobs on `[self-hosted, Linux, X64, zqm-linux]`. The PostgreSQL job starts a service container, enables destructive-test mode, uses `sudo` to add an external PostgreSQL apt repository, downloads its signing key, and installs client packages. The estate's self-hosted runner isolation and public-PR trust boundary have not been independently verified. Do not dispatch this workflow or accept untrusted pull-request execution on the persistent runner until isolation, cleanup, egress, and host privilege controls are verified. This audit did not execute the workflow.

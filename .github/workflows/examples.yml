@@ -62,7 +62,7 @@ jobs:
     runs-on: [self-hosted, Linux, X64, zqm-linux]
     timeout-minutes: 30
     env:
-      SCRAPY_POSTGRES_DSN: postgresql://postgres:postgres@localhost:5432/scrapy_test
+      SCRAPY_POSTGRES_DSN: postgresql://postgres:postgres@localhost:55433/scrapy_test
       SCRAPY_POSTGRES_ALLOW_DESTRUCTIVE_TESTS: "1"
     steps:
       - name: Check out repository
@@ -89,10 +89,16 @@ jobs:
           echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(. /etc/os-release && echo "$VERSION_CODENAME")-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
           sudo apt-get update
           sudo apt-get install --yes postgresql-15 postgresql-client-15
-          sudo pg_ctlcluster 15 main start || sudo service postgresql start
-          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "ALTER USER postgres PASSWORD 'postgres';"
-          sudo -u postgres createdb scrapy_test
-          pg_isready -h localhost -U postgres -d scrapy_test
+          # Non-default port: zqm-linux runners share the host network
+          # namespace, so 5432 collides with parallel PostgreSQL jobs in
+          # other repos (stripe-cookbook uses 55432; this repo 55433).
+          echo "port = 55433" | sudo tee -a /etc/postgresql/15/main/postgresql.conf
+          sudo pg_ctlcluster 15 main start || sudo pg_ctlcluster 15 main restart
+          sudo -u postgres psql -p 55433 -v ON_ERROR_STOP=1 -c "ALTER USER postgres PASSWORD 'postgres';"
+          # Runner container persists between jobs, so the database may
+          # already exist from a previous run; create only if missing.
+          sudo -u postgres psql -p 55433 -tAc "SELECT 1 FROM pg_database WHERE datname = 'scrapy_test'" | grep -q 1 || sudo -u postgres createdb -p 55433 scrapy_test
+          pg_isready -h localhost -p 55433 -U postgres -d scrapy_test
           pg_dump --version
       - name: Run live PostgreSQL integration tests
         run: python -m unittest discover -s examples/04-postgres-export -p 'test_postgres_integration.py' -v

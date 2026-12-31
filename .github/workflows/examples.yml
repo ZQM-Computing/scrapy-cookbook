@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   first-spider:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     name: First spider unit tests (Python 3.11)
     runs-on: [self-hosted, Linux, X64, zqm-linux]
     timeout-minutes: 30
@@ -37,6 +38,7 @@ jobs:
         run: python -m unittest discover -s examples/01-first-spider -p 'test_*.py' -v
 
   postgres-export:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     name: PostgreSQL export unit tests (no database)
     runs-on: [self-hosted, Linux, X64, zqm-linux]
     timeout-minutes: 30
@@ -55,6 +57,7 @@ jobs:
         run: python -m unittest discover -s examples/04-postgres-export -p 'test_*.py' -v
 
   postgres-integration:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     name: PostgreSQL 15 integration tests
     runs-on: [self-hosted, Linux, X64, zqm-linux]
     timeout-minutes: 30

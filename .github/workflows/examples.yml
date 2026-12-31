@@ -95,7 +95,9 @@ jobs:
           echo "port = 55433" | sudo tee -a /etc/postgresql/15/main/postgresql.conf
           sudo pg_ctlcluster 15 main start || sudo pg_ctlcluster 15 main restart
           sudo -u postgres psql -p 55433 -v ON_ERROR_STOP=1 -c "ALTER USER postgres PASSWORD 'postgres';"
-          sudo -u postgres createdb -p 55433 scrapy_test
+          # Runner container persists between jobs, so the database may
+          # already exist from a previous run; create only if missing.
+          sudo -u postgres psql -p 55433 -tAc "SELECT 1 FROM pg_database WHERE datname = 'scrapy_test'" | grep -q 1 || sudo -u postgres createdb -p 55433 scrapy_test
           pg_isready -h localhost -p 55433 -U postgres -d scrapy_test
           pg_dump --version
       - name: Run live PostgreSQL integration tests

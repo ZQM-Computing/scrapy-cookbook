@@ -63,7 +63,8 @@ jobs:
     timeout-minutes: 30
     services:
       postgres:
-        image: postgres:15
+        # Official image via ECR Public mirror: docker.io/CloudFront layer pulls EOF on zqm-linux.
+        image: public.ecr.aws/docker/library/postgres:15
         env:
           POSTGRES_DB: scrapy_test
           POSTGRES_USER: postgres
